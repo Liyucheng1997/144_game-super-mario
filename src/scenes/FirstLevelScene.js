@@ -76,6 +76,22 @@ export default class FirstLevelScene extends Phaser.Scene {
     super('FirstLevelScene');
   }
 
+  preload() {
+    const images = [
+      'groundTop', 'groundFill', 'brickBlock', 'stoneBlock', 'usedBlock', 'questionBlock',
+      'pipeTopLeft', 'pipeTopRight', 'pipeLeft', 'pipeRight',
+      'playerSmallIdle', 'playerSmallRun1', 'playerSmallRun2', 'playerSmallJump',
+      'playerBigIdle', 'playerBigRun1', 'playerBigRun2', 'playerBigJump',
+      'enemyBug1', 'enemyBug2', 'enemySquashed',
+      'starCoin1', 'mushroom', 'brickShard',
+      'cloudLong', 'cloudSmall', 'hillTeal', 'hillGold', 'bushCoral',
+      'flagBanner', 'littleCastle'
+    ];
+    for (const key of images) {
+      this.load.image(key, `assets/${key}.png`);
+    }
+  }
+
   create() {
     this.state = {
       score: 0,
@@ -559,206 +575,8 @@ export default class FirstLevelScene extends Phaser.Scene {
   }
 
   createGeneratedTextures() {
-    this.createTileTexture('groundTop', ['#9b6736', '#c58b46', '#5f3d28'], true);
-    this.createTileTexture('groundFill', ['#7f4f2b', '#a66b36', '#5f3d28'], false);
-    this.createTileTexture('brickBlock', ['#b45b46', '#db7a55', '#70322d'], true);
-    this.createTileTexture('stoneBlock', ['#6d7786', '#8793a2', '#3e4652'], true);
-    this.createTileTexture('usedBlock', ['#8f7650', '#aa9367', '#5c4932'], true);
-    this.createQuestionBlock();
-    this.createPipeTextures();
-    this.createPlayerTextures();
-    this.createEnemyTextures();
-    this.createCoinTexture();
-    this.createMushroomTexture();
-    this.createSceneryTextures();
-    this.createFlagTextures();
-    this.createBrickShardTexture();
-  }
-
-  createTileTexture(key, colors, topDetail) {
-    const g = this.make.graphics({ x: 0, y: 0, add: false });
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(colors[0]).color, 1);
-    g.fillRect(0, 0, TILE, TILE);
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(colors[1]).color, 1);
-    g.fillRect(2, 2, 28, topDetail ? 8 : 28);
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(colors[2]).color, 1);
-    g.fillRect(0, TILE - 4, TILE, 4);
-    g.fillRect(TILE - 4, 0, 4, TILE);
-    for (let i = 0; i < 4; i += 1) {
-      g.fillRect(Phaser.Math.Between(4, 24), Phaser.Math.Between(7, 24), 3, 3);
-    }
-    g.generateTexture(key, TILE, TILE);
-    g.destroy();
-  }
-
-  createQuestionBlock() {
-    const g = this.make.graphics({ x: 0, y: 0, add: false });
-    g.fillStyle(0xe2a43a, 1);
-    g.fillRoundedRect(0, 0, TILE, TILE, 3);
-    g.fillStyle(0xf7d36d, 1);
-    g.fillRect(4, 4, 24, 5);
-    g.fillStyle(0x80512b, 1);
-    g.fillRect(0, 28, TILE, 4);
-    g.fillRect(28, 0, 4, TILE);
-    g.fillStyle(0x5f3522, 1);
-    g.fillRect(14, 7, 5, 5);
-    g.fillRect(19, 12, 4, 7);
-    g.fillRect(12, 19, 6, 4);
-    g.fillRect(13, 25, 5, 4);
-    g.generateTexture('questionBlock', TILE, TILE);
-    g.destroy();
-  }
-
-  createPipeTextures() {
-    const parts = [
-      ['pipeTopLeft', true, false],
-      ['pipeTopRight', true, true],
-      ['pipeLeft', false, false],
-      ['pipeRight', false, true]
-    ];
-    for (const [key, top, right] of parts) {
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(0x237b68, 1);
-      g.fillRect(0, 0, TILE, TILE);
-      g.fillStyle(0x39b28f, 1);
-      g.fillRect(right ? 2 : 7, 0, 13, TILE);
-      g.fillStyle(0x145245, 1);
-      g.fillRect(right ? 0 : 28, 0, 4, TILE);
-      if (top) {
-        g.fillStyle(0x56d4ac, 1);
-        g.fillRect(0, 0, TILE, 9);
-        g.fillStyle(0x145245, 1);
-        g.fillRect(0, 25, TILE, 5);
-      }
-      g.generateTexture(key, TILE, TILE);
-      g.destroy();
-    }
-  }
-
-  createPlayerTextures() {
-    const makePlayer = (key, big, pose) => {
-      const h = big ? 48 : 32;
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(0x1c2440, 1);
-      g.fillRect(9, big ? 9 : 6, 16, 7);
-      g.fillStyle(0xffd272, 1);
-      g.fillRect(10, big ? 17 : 13, 13, 9);
-      g.fillStyle(0xd5443f, 1);
-      g.fillRect(7, big ? 4 : 2, 21, 8);
-      g.fillStyle(0xfff1a5, 1);
-      g.fillRect(20, big ? 1 : 0, 5, 5);
-      g.fillStyle(0x3566b8, 1);
-      g.fillRect(8, big ? 27 : 20, 18, big ? 14 : 9);
-      g.fillStyle(0xffd272, 1);
-      g.fillRect(5, big ? 28 : 20, 5, 8);
-      g.fillRect(25, big ? 28 : 20, 5, 8);
-      g.fillStyle(0x2b2f4f, 1);
-      if (pose === 'run2') {
-        g.fillRect(8, h - 7, 9, 5);
-        g.fillRect(22, h - 10, 8, 5);
-      } else if (pose === 'jump') {
-        g.fillRect(7, h - 11, 8, 5);
-        g.fillRect(20, h - 8, 10, 5);
-      } else {
-        g.fillRect(7, h - 7, 9, 5);
-        g.fillRect(20, h - 7, 9, 5);
-      }
-      g.fillStyle(0x171717, 1);
-      g.fillRect(21, big ? 19 : 15, 3, 3);
-      g.generateTexture(key, 32, h);
-      g.destroy();
-    };
-
-    for (const size of ['Small', 'Big']) {
-      const big = size === 'Big';
-      makePlayer(`player${size}Idle`, big, 'idle');
-      makePlayer(`player${size}Run1`, big, 'run1');
-      makePlayer(`player${size}Run2`, big, 'run2');
-      makePlayer(`player${size}Jump`, big, 'jump');
-    }
-  }
-
-  createEnemyTextures() {
-    const makeEnemy = (key, step, squashed = false) => {
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(0x633727, 1);
-      g.fillRoundedRect(3, squashed ? 18 : 9, 26, squashed ? 9 : 18, 5);
-      g.fillStyle(0x9c6a39, 1);
-      g.fillRect(7, squashed ? 20 : 11, 18, squashed ? 4 : 7);
-      g.fillStyle(0x1d1520, 1);
-      if (!squashed) {
-        g.fillRect(9, 15, 4, 4);
-        g.fillRect(20, 15, 4, 4);
-      }
-      g.fillStyle(0x2a1a1a, 1);
-      g.fillRect(6, 27, 6, step ? 3 : 5);
-      g.fillRect(20, 27, 6, step ? 5 : 3);
-      g.generateTexture(key, 32, 32);
-      g.destroy();
-    };
-    makeEnemy('enemyBug1', 0);
-    makeEnemy('enemyBug2', 1);
-    makeEnemy('enemySquashed', 0, true);
-  }
-
-  createCoinTexture() {
-    const g = this.make.graphics({ x: 0, y: 0, add: false });
-    g.fillStyle(0xe9b93d, 1);
-    g.fillCircle(16, 16, 11);
-    g.fillStyle(0xffe28a, 1);
-    g.fillCircle(12, 12, 4);
-    g.fillStyle(0xa76520, 1);
-    g.fillRect(15, 8, 3, 16);
-    g.generateTexture('starCoin1', TILE, TILE);
-    g.destroy();
-  }
-
-  createMushroomTexture() {
-    const g = this.make.graphics({ x: 0, y: 0, add: false });
-    g.fillStyle(0x2c7c70, 1);
-    g.fillRoundedRect(3, 4, 26, 18, 7);
-    g.fillStyle(0xa5f0d4, 1);
-    g.fillCircle(10, 11, 4);
-    g.fillCircle(22, 12, 4);
-    g.fillStyle(0xffd7a0, 1);
-    g.fillRect(10, 18, 12, 10);
-    g.fillStyle(0x3e2b26, 1);
-    g.fillRect(12, 22, 2, 2);
-    g.fillRect(19, 22, 2, 2);
-    g.generateTexture('mushroom', TILE, TILE);
-    g.destroy();
-  }
-
-  createSceneryTextures() {
-    const cloud = (key, w, h) => {
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(0xffffff, 1);
-      g.fillCircle(h * 0.45, h * 0.55, h * 0.28);
-      g.fillCircle(h * 0.82, h * 0.38, h * 0.34);
-      g.fillCircle(h * 1.28, h * 0.55, h * 0.25);
-      g.fillRoundedRect(h * 0.25, h * 0.54, w - h * 0.45, h * 0.28, 9);
-      g.generateTexture(key, w, h);
-      g.destroy();
-    };
-    cloud('cloudLong', 144, 58);
-    cloud('cloudSmall', 92, 44);
-
-    const hill = (key, color, accent, w, h) => {
-      const g = this.make.graphics({ x: 0, y: 0, add: false });
-      g.fillStyle(color, 1);
-      g.fillEllipse(w / 2, h, w, h * 1.55);
-      g.fillStyle(accent, 1);
-      g.fillCircle(w * 0.36, h * 0.47, 7);
-      g.fillCircle(w * 0.58, h * 0.6, 6);
-      g.generateTexture(key, w, h);
-      g.destroy();
-    };
-    hill('hillTeal', 0x56b68d, 0xd3f7d5, 270, 132);
-    hill('hillGold', 0xcfa54d, 0xffe8a0, 220, 104);
-    hill('bushCoral', 0xde775e, 0xffcfb1, 180, 58);
-  }
-
-  createFlagTextures() {
+    // Only the flag pole and the invisible flag sensor remain procedural;
+    // every other texture is a pixel-art PNG loaded in preload().
     const pole = this.make.graphics({ x: 0, y: 0, add: false });
     pole.fillStyle(0xf3ead1, 1);
     pole.fillRect(12, 0, 7, 224);
@@ -767,42 +585,11 @@ export default class FirstLevelScene extends Phaser.Scene {
     pole.generateTexture('flagPole', 32, 232);
     pole.destroy();
 
-    const banner = this.make.graphics({ x: 0, y: 0, add: false });
-    banner.fillStyle(0xd5443f, 1);
-    banner.fillTriangle(0, 0, 62, 15, 0, 30);
-    banner.fillStyle(0xffd272, 1);
-    banner.fillCircle(18, 15, 6);
-    banner.generateTexture('flagBanner', 64, 32);
-    banner.destroy();
-
     const sensor = this.make.graphics({ x: 0, y: 0, add: false });
     sensor.fillStyle(0xffffff, 0.01);
     sensor.fillRect(0, 0, 16, 256);
     sensor.generateTexture('flagSensor', 16, 256);
     sensor.destroy();
-
-    const castle = this.make.graphics({ x: 0, y: 0, add: false });
-    castle.fillStyle(0x795f77, 1);
-    castle.fillRect(10, 40, 116, 72);
-    castle.fillRect(24, 20, 24, 28);
-    castle.fillRect(88, 18, 24, 30);
-    castle.fillStyle(0x4a3651, 1);
-    castle.fillRect(0, 100, 136, 12);
-    castle.fillRect(58, 74, 22, 38);
-    castle.fillStyle(0xf0c46e, 1);
-    castle.fillRect(30, 54, 12, 12);
-    castle.fillRect(96, 54, 12, 12);
-    castle.generateTexture('littleCastle', 136, 112);
-    castle.destroy();
   }
 
-  createBrickShardTexture() {
-    const g = this.make.graphics({ x: 0, y: 0, add: false });
-    g.fillStyle(0xb45b46, 1);
-    g.fillRect(0, 0, 10, 10);
-    g.fillStyle(0xdb7a55, 1);
-    g.fillRect(1, 1, 7, 3);
-    g.generateTexture('brickShard', 10, 10);
-    g.destroy();
-  }
 }
