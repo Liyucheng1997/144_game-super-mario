@@ -1,0 +1,4 @@
+import { World, STEP } from '../src/sim/world.js'; import { getLevel } from '../src/sim/levels.js'; import { bossBot } from './bossbot.js';
+let win = 0; const n = 12, ts = [];
+for (let s = 0; s < n; s++) { const w = new World(getLevel(3)); w.d.seed = 7 + s * 97; w.d.p.x = 6 + s; const bot = bossBot(1); let i = 0; const t0 = Date.now(); for (; i < 60 * 240 && !w.d.finished && Date.now() - t0 < 4000; i++) { const o = bot(w); for (let k = 0; k < 2; k++) w.step(STEP, { ...o, jumpP: o.jumpP && !k, dashP: o.dashP && !k }); w.ev.length = 0; } if (w.d.finished) { win++; ts.push(`${(i / 60).toFixed(0)}s/死${w.d.deaths}/伤${w.d.hits}`); } else ts.push(`未完 phase${w.d.boss.phase} ${w.d.boss.st} 死${w.d.deaths}`); }
+console.log(`Boss：${win}/${n} 局通关  ${ts.join('  ')}`); process.exitCode = win === n ? 0 : 1;
